@@ -1,11 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace ClaudeLauncher;
@@ -15,8 +14,12 @@ public partial class MainWindow : Window
     private static readonly string ProjectsRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "projects");
 
+    // The launcher often stays open for days, so checking only at startup would miss releases.
+    private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(6);
+
     private readonly LauncherState _state = LauncherState.Load();
     private readonly AppUpdater _updater = new();
+    private readonly DispatcherTimer _updateTimer = new() { Interval = UpdateCheckInterval };
     private List<ProjectEntry> _allProjects = [];
 
     // Set while the code itself checks a mode button, so OnModeChecked does not treat it as a user choice.
@@ -26,29 +29,57 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ShowMode(_state.Mode);
+        if (Environment.GetCommandLineArgs().Contains(AppUpdater.StartMinimizedArgument))
+            WindowState = WindowState.Minimized;
+        _updateTimer.Tick += async (_, _) => await CheckForUpdateAsync();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (await _updater.DownloadLatestAsync() is not { } newVersion) return;
-        UpdateText.Text = $"Version {newVersion} is ready.";
-        UpdateBanner.Visibility = Visibility.Visible;
+        _updateTimer.Start();
+        await CheckForUpdateAsync();
     }
+
+    private async Task<UpdateCheck> CheckForUpdateAsync()
+    {
+        var check = await _updater.DownloadLatestAsync();
+        if (check.Outcome == UpdateOutcome.Downloaded)
+        {
+            UpdateText.Text = $"Version {check.Version} is ready.";
+            ShowUpdateBannerIfManual();
+            InstallUpdateIfIdle();
+        }
+        return check;
+    }
+
+    // With automatic updates on there is nothing for the user to click, so the banner stays hidden.
+    private void ShowUpdateBannerIfManual() =>
+        UpdateBanner.Visibility = _updater.IsUpdateReady && !_state.AutoUpdate ? Visibility.Visible : Visibility.Collapsed;
+
+    // An automatic update restarts the app, so it waits until the user is not using it: minimized or behind
+    // another window, with no settings or key dialog open. It then comes back minimized, out of the way.
+    private void InstallUpdateIfIdle()
+    {
+        if (!_state.AutoUpdate || !_updater.IsUpdateReady || OwnedWindows.Count > 0) return;
+        if (WindowState == WindowState.Minimized || !IsActive)
+            _updater.RestartIntoUpdateMinimized();
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e) => InstallUpdateIfIdle();
+
+    private void OnDeactivated(object? sender, EventArgs e) => InstallUpdateIfIdle();
 
     private void OnRestartToUpdateClick(object sender, RoutedEventArgs e) => _updater.RestartIntoUpdate();
 
     private void OnClosed(object? sender, EventArgs e) => _updater.ApplyAfterExit();
 
-    // Windows 11 draws a light title bar unless the window opts into immersive dark mode.
-    private void OnSourceInitialized(object? sender, EventArgs e)
-    {
-        const int DwmwaUseImmersiveDarkMode = 20;
-        var enabled = 1;
-        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, DwmwaUseImmersiveDarkMode, ref enabled, sizeof(int));
-    }
+    private void OnSourceInitialized(object? sender, EventArgs e) => DarkTitleBar.Apply(this);
 
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+    private void OnSettingsClick(object sender, RoutedEventArgs e)
+    {
+        new SettingsWindow(_state, _updater, CheckForUpdateAsync) { Owner = this }.ShowDialog();
+        ShowUpdateBannerIfManual();
+    }
 
     private ProjectEntry? SelectedProject => ProjectList.SelectedItem as ProjectEntry;
 

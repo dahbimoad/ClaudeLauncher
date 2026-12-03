@@ -1,6 +1,4 @@
-using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
 
 namespace ClaudeLauncher;
@@ -15,16 +13,7 @@ public partial class DeepSeekKeyWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e) => KeyBox.Focus();
 
-    // Same dark title bar as the main window.
-    private void OnSourceInitialized(object? sender, EventArgs e)
-    {
-        const int DwmwaUseImmersiveDarkMode = 20;
-        var enabled = 1;
-        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, DwmwaUseImmersiveDarkMode, ref enabled, sizeof(int));
-    }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+    private void OnSourceInitialized(object? sender, EventArgs e) => DarkTitleBar.Apply(this);
 
     private void OnKeyChanged(object sender, RoutedEventArgs e)
     {

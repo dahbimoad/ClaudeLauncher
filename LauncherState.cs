@@ -10,7 +10,7 @@ public sealed class UsageRecord
 }
 
 /// <summary>
-/// Usage counts and pins (keyed by full folder path) and the chosen launch mode,
+/// Usage counts and pins (keyed by full folder path), the chosen launch mode and the update setting,
 /// persisted to %APPDATA%\ClaudeLauncher\state.json.
 /// </summary>
 public sealed class LauncherState
@@ -26,6 +26,12 @@ public sealed class LauncherState
 
     /// <summary>The backend the last launch used; new tabs open with it until the user switches.</summary>
     public LaunchMode Mode { get; set; } = LaunchMode.Claude;
+
+    /// <summary>
+    /// When true, downloaded updates install by themselves as soon as the user is not using the launcher.
+    /// When false, they wait for "Restart now" or for the app to close. Older state files lack it and get true.
+    /// </summary>
+    public bool AutoUpdate { get; set; } = true;
 
     public static LauncherState Load()
     {

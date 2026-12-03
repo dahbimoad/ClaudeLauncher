@@ -4,7 +4,8 @@
         Title="Claude Launcher" Width="520" Height="620" MinWidth="400" MinHeight="380"
         WindowStartupLocation="CenterScreen" Icon="Assets/icon.ico" Background="{StaticResource Bg}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Foreground="{StaticResource Text}"
-        Activated="OnActivated" SourceInitialized="OnSourceInitialized" Loaded="OnLoaded" Closed="OnClosed">
+        Activated="OnActivated" Deactivated="OnDeactivated" StateChanged="OnStateChanged"
+        SourceInitialized="OnSourceInitialized" Loaded="OnLoaded" Closed="OnClosed">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
 
@@ -32,52 +33,6 @@
                                 </Thumb>
                             </Track.Thumb>
                         </Track>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
-            <Setter Property="Padding" Value="14,7"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
-                                CornerRadius="4" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource RowSelected}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-            <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
-            <Setter Property="Background" Value="{StaticResource PrimaryBg}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource PrimaryBg}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="4"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Opacity" Value="0.88"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -269,6 +224,11 @@
                                VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="Add folder"/>
                 </StackPanel>
+            </Button>
+            <Button x:Name="SettingsButton" DockPanel.Dock="Left" Style="{StaticResource SecondaryButton}"
+                    Click="OnSettingsClick" Padding="10,7" Margin="8,0,0,0"
+                    ToolTip="Settings: updates, DeepSeek key" AutomationProperties.Name="Settings">
+                <TextBlock Text="&#xE713;" FontFamily="{StaticResource Icons}" FontSize="14" VerticalAlignment="Center"/>
             </Button>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource SecondaryButton}" Content="New window" Margin="0,0,8,0"
