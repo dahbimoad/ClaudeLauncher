@@ -62,6 +62,8 @@ Inside Claude Code, `/model` lists:
 | DeepSeek V4 Pro | `deepseek-v4-pro` | Hard tasks Flash gets stuck on |
 | DeepSeek V4.1 Flash (short memory) | `deepseek-flash` | Background steps |
 
+The endpoint and this model list come from `claude-deepseek.settings.json` next to the app, passed with `--settings`, so they win over any model or `env` setting on the PC. If the PC's own settings (`~/.claude/settings.json`, `settings.local.json`, or the project's `.claude/`) set an API key, a provider (Bedrock, Vertex, Foundry) or `apiKeyHelper`, DeepSeek mode refuses to start rather than bill that account.
+
 Claude Code always shows a Fable row; in DeepSeek mode it also points to DeepSeek V4 Pro, because DeepSeek cannot run Claude models. When you pick a model with **Enter** (saved as default), Claude Code writes it to `~/.claude/settings.json`; DeepSeek mode puts your previous setting back when Claude exits, so Claude mode keeps working. When Claude exits, typing `claude` again in the same tab is the normal Claude.
 
 DeepSeek charges half price off-peak (outside 01:00-04:00 and 06:00-10:00 UTC on weekdays).

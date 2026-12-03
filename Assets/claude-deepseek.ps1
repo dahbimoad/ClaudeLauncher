@@ -17,33 +17,45 @@ if (-not $key) {
     return
 }
 
-# Claude Code's /model menu only lists its own slots; with API billing "Default" is the Opus slot.
-# Each slot is pointed at a DeepSeek model and given a readable name. Real Fable/Opus cannot run on DeepSeek.
+# The DeepSeek endpoint and the /model slot mapping live in claude-deepseek.settings.json next to this script.
+# It is passed with --settings, which outranks the PC's own user and project settings, so a model or env
+# setting left on another PC cannot change which DeepSeek models run. With API billing the /model "Default"
+# row is the Opus slot, so that slot holds Flash (the cheapest) and the Sonnet slot holds Pro.
+$sessionSettingsFile = Join-Path $PSScriptRoot 'claude-deepseek.settings.json'
+if (-not (Test-Path -LiteralPath $sessionSettingsFile)) {
+    Write-Host "Missing $sessionSettingsFile. Reinstall Claude Launcher." -ForegroundColor Red
+    return
+}
+
+# Only the key stays out of that file. Anything that could send requests or bills elsewhere is cleared.
 $deepSeekEnvironment = [ordered]@{
-    ANTHROPIC_BASE_URL                         = 'https://api.deepseek.com/anthropic'
-    ANTHROPIC_AUTH_TOKEN                       = $key
-    ANTHROPIC_API_KEY                          = $null   # an Anthropic key here would take priority over DeepSeek's
-    ANTHROPIC_MODEL                            = 'opus'  # alias of the Flash slot below; no unnamed "Custom model" row
+    ANTHROPIC_AUTH_TOKEN        = $key
+    ANTHROPIC_API_KEY           = $null  # an Anthropic key would take priority over the DeepSeek key
+    ANTHROPIC_MODEL             = $null  # the --model below decides the starting model
+    ANTHROPIC_SMALL_FAST_MODEL  = $null  # old name of the Haiku slot, which the settings file maps
+    CLAUDE_CODE_USE_BEDROCK     = $null
+    CLAUDE_CODE_USE_VERTEX      = $null
+    CLAUDE_CODE_USE_FOUNDRY     = $null
+}
 
-    ANTHROPIC_DEFAULT_OPUS_MODEL               = 'deepseek-flash[1m]'
-    ANTHROPIC_DEFAULT_OPUS_MODEL_NAME          = 'DeepSeek V4.1 Flash'
-    ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION   = 'Everyday work, cheapest · $0.15/$0.60 off-peak, $0.30/$1.20 peak'
+# Settings files can carry their own key or provider in "env" (or an apiKeyHelper), and those beat the
+# environment set here: the session would then bill someone else. Refuse to start instead.
+$billingOverrideNames = 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_API_KEY', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY'
 
-    ANTHROPIC_DEFAULT_SONNET_MODEL             = 'deepseek-v4-pro[1m]'
-    ANTHROPIC_DEFAULT_SONNET_MODEL_NAME        = 'DeepSeek V4 Pro'
-    ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION = 'Hard tasks Flash gets stuck on · $0.66/$1.98 off-peak, $1.32/$3.96 peak'
+function Find-BillingOverride([string[]]$SettingsPaths) {
+    foreach ($path in $SettingsPaths | Where-Object { Test-Path -LiteralPath $_ }) {
+        $settings = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+        if ($settings.apiKeyHelper) { return "$path sets apiKeyHelper" }
+        $found = $billingOverrideNames | Where-Object { $settings.env -and $settings.env.PSObject.Properties.Name -contains $_ }
+        if ($found) { return "$path sets $($found -join ', ') in ""env""" }
+    }
+    return $null
+}
 
-    ANTHROPIC_DEFAULT_HAIKU_MODEL              = 'deepseek-flash'
-    ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME         = 'DeepSeek V4.1 Flash (short memory)'
-    ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION  = 'Same model, smaller context · quick background steps'
-
-    ANTHROPIC_DEFAULT_FABLE_MODEL              = 'deepseek-v4-pro[1m]'
-    ANTHROPIC_DEFAULT_FABLE_MODEL_NAME         = 'DeepSeek V4 Pro (same as Pro)'
-    ANTHROPIC_DEFAULT_FABLE_MODEL_DESCRIPTION  = 'Not real Fable. For Fable/Opus use Claude mode'
-
-    CLAUDE_CODE_SUBAGENT_MODEL                 = 'deepseek-flash'
-    CLAUDE_CODE_EFFORT_LEVEL                   = 'high'
-    CLAUDE_CODE_AUTO_COMPACT_WINDOW            = '786432'
+# /model starts on DeepSeek V4.1 Flash unless the caller picked a model themselves.
+function Get-StartingModelArguments([object[]]$ClaudeArguments) {
+    if ($ClaudeArguments | Where-Object { "$_" -match '^--model(=|$)' }) { return @() }
+    return @('--model', 'opus')
 }
 
 function Set-ProcessEnvironment([System.Collections.IDictionary]$Values) {
@@ -78,12 +90,26 @@ function Restore-SettingsModelLine([string]$Path, [string]$OriginalLine) {
     [IO.File]::WriteAllText($Path, $text, [Text.UTF8Encoding]::new($false))
 }
 
-$settingsFile = Join-Path $HOME '.claude\settings.json'
+# Claude Code finds ~/.claude through USERPROFILE, so read and restore the same files it uses.
+$claudeHome = Join-Path $env:USERPROFILE '.claude'
+$settingsFile = Join-Path $claudeHome 'settings.json'
+$override = Find-BillingOverride @(
+    $settingsFile
+    (Join-Path $claudeHome 'settings.local.json')
+    (Join-Path (Get-Location) '.claude\settings.json')
+    (Join-Path (Get-Location) '.claude\settings.local.json')
+)
+if ($override) {
+    Write-Host "Not starting DeepSeek mode: $override, which would bill another account instead of your DeepSeek key. Remove it, or use Claude mode." -ForegroundColor Red
+    return
+}
+
 $originalModelLine = Get-SettingsModelLine $settingsFile
 $previousEnvironment = Set-ProcessEnvironment $deepSeekEnvironment
 try {
     Write-Host 'Claude Code on DeepSeek · billed to your DeepSeek key, not your Claude plan · off-peak is half price' -ForegroundColor Cyan
-    & claude @args
+    $startingModel = Get-StartingModelArguments $args
+    & claude --settings $sessionSettingsFile @startingModel @args
 }
 finally {
     $null = Set-ProcessEnvironment $previousEnvironment
