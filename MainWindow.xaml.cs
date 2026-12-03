@@ -204,7 +204,7 @@ public partial class MainWindow : Window
     {
         if (_showingSavedMode) return;
 
-        var chosen = sender == DeepSeekModeButton ? LaunchMode.DeepSeek : LaunchMode.Claude;
+        var chosen = (LaunchMode)((FrameworkElement)sender).Tag;
         if (chosen == LaunchMode.DeepSeek && !DeepSeekKey.IsSaved && !AskForDeepSeekKey())
         {
             ShowMode(_state.Mode);
@@ -215,8 +215,22 @@ public partial class MainWindow : Window
         ShowMode(chosen);
     }
 
-    private void SwitchMode() =>
-        (_state.Mode == LaunchMode.Claude ? DeepSeekModeButton : ClaudeModeButton).IsChecked = true;
+    // Ctrl+D steps through the modes in the order they appear on screen.
+    private void SwitchMode() => ModeButton(_state.Mode switch
+    {
+        LaunchMode.Claude => LaunchMode.DeepSeek,
+        LaunchMode.DeepSeek => LaunchMode.Codex,
+        LaunchMode.Codex => LaunchMode.Claude,
+        _ => throw new ArgumentOutOfRangeException(nameof(_state.Mode), _state.Mode, null),
+    }).IsChecked = true;
+
+    private RadioButton ModeButton(LaunchMode mode) => mode switch
+    {
+        LaunchMode.Claude => ClaudeModeButton,
+        LaunchMode.DeepSeek => DeepSeekModeButton,
+        LaunchMode.Codex => CodexModeButton,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
+    };
 
     private void OnChangeDeepSeekKeyClick(object sender, RoutedEventArgs e) => AskForDeepSeekKey();
 
@@ -225,11 +239,16 @@ public partial class MainWindow : Window
     private void ShowMode(LaunchMode mode)
     {
         _showingSavedMode = true;
-        (mode == LaunchMode.DeepSeek ? DeepSeekModeButton : ClaudeModeButton).IsChecked = true;
+        ModeButton(mode).IsChecked = true;
         _showingSavedMode = false;
 
-        OpenButton.Content = mode == LaunchMode.DeepSeek ? "Open on DeepSeek" : "Open Claude";
-        ModeHint.Text = mode == LaunchMode.DeepSeek ? "Billed to your DeepSeek key" : "Uses your Claude plan";
+        (OpenButton.Content, ModeHint.Text) = mode switch
+        {
+            LaunchMode.Claude => ("Open Claude", "Uses your Claude plan"),
+            LaunchMode.DeepSeek => ("Open on DeepSeek", "Billed to your DeepSeek key"),
+            LaunchMode.Codex => ("Open Codex", "Uses your ChatGPT / OpenAI login"),
+            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
+        };
     }
 
     private void Launch(ProjectEntry? project, Action<ProjectEntry, LaunchMode> openTerminal)

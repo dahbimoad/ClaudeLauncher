@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace ClaudeLauncher;
 
-/// <summary>Which backend a launched Claude Code session talks to.</summary>
+/// <summary>Which coding agent a new tab runs, and which account it bills.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<LaunchMode>))]
 public enum LaunchMode
 {
@@ -11,4 +11,7 @@ public enum LaunchMode
 
     /// <summary>Claude Code pointed at DeepSeek's API and billed to the user's DeepSeek key.</summary>
     DeepSeek,
+
+    /// <summary>OpenAI's Codex CLI (<c>codex</c>) with the user's own ChatGPT or OpenAI login.</summary>
+    Codex,
 }

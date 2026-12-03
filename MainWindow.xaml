@@ -1,6 +1,7 @@
 <Window x:Class="ClaudeLauncher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ClaudeLauncher"
         Title="Claude Launcher" Width="520" Height="620" MinWidth="400" MinHeight="380"
         WindowStartupLocation="CenterScreen" Icon="Assets/icon.ico" Background="{StaticResource Bg}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Foreground="{StaticResource Text}"
@@ -98,8 +99,8 @@
         </Style>
 
         <ContextMenu x:Key="RowMenu" x:Shared="False">
-            <MenuItem Header="Open Claude" Click="OnMenuOpenClick"/>
-            <MenuItem Header="Open Claude in new window" Click="OnMenuNewWindowClick"/>
+            <MenuItem Header="Open" Click="OnMenuOpenClick"/>
+            <MenuItem Header="Open in new window" Click="OnMenuNewWindowClick"/>
             <MenuItem Header="Pin / unpin" Click="OnMenuPinClick"/>
             <MenuItem Header="Show in Explorer" Click="OnMenuExplorerClick"/>
             <Separator Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}"/>
@@ -140,10 +141,10 @@
                     BorderThickness="1" CornerRadius="4" Padding="2" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="ClaudeModeButton" GroupName="Mode" Style="{StaticResource ModeSegment}"
-                                 Content="Claude" Checked="OnModeChecked"
-                                 ToolTip="Your Claude plan or Anthropic login (Ctrl+D to switch)"/>
+                                 Content="Claude" Tag="{x:Static local:LaunchMode.Claude}" Checked="OnModeChecked"
+                                 ToolTip="Claude Code on your Claude plan or Anthropic login (Ctrl+D to switch)"/>
                     <RadioButton x:Name="DeepSeekModeButton" GroupName="Mode" Style="{StaticResource ModeSegment}"
-                                 Content="DeepSeek" Checked="OnModeChecked"
+                                 Content="DeepSeek" Tag="{x:Static local:LaunchMode.DeepSeek}" Checked="OnModeChecked"
                                  ToolTip="Claude Code billed to your DeepSeek API key (Ctrl+D to switch). Right-click to change the key.">
                         <RadioButton.ContextMenu>
                             <ContextMenu>
@@ -151,6 +152,9 @@
                             </ContextMenu>
                         </RadioButton.ContextMenu>
                     </RadioButton>
+                    <RadioButton x:Name="CodexModeButton" GroupName="Mode" Style="{StaticResource ModeSegment}"
+                                 Content="Codex" Tag="{x:Static local:LaunchMode.Codex}" Checked="OnModeChecked"
+                                 ToolTip="OpenAI Codex CLI on your ChatGPT or OpenAI login (Ctrl+D to switch)"/>
                 </StackPanel>
             </Border>
             <TextBlock x:Name="ModeHint" Foreground="{StaticResource Muted}" FontSize="12"

@@ -14,7 +14,7 @@ Type a few letters of the project name, press **Enter**, and Claude starts in th
 - **Pin favorites.** Pinned projects stay at the very top no matter what.
 - **Your terminal window.** Each launch adds a tab to the Windows Terminal window you used last (a new window only if none is open). **Ctrl+Enter** or **New window** opens a separate one when you want it.
 - **Any folder.** Every folder inside `Desktop\projects` is listed automatically, and **Add folder** adds any other folder on your PC.
-- **Claude or DeepSeek.** Pick **Run with: Claude** for your own Claude plan, or **DeepSeek** to run the same Claude Code on [DeepSeek](https://platform.deepseek.com)'s cheaper API, billed to your DeepSeek key. **Ctrl+D** switches. Your choice is remembered.
+- **Claude, DeepSeek or Codex.** Pick **Run with: Claude** for your own Claude plan, **DeepSeek** to run the same Claude Code on [DeepSeek](https://platform.deepseek.com)'s cheaper API (billed to your DeepSeek key), or **Codex** for OpenAI's [Codex CLI](https://github.com/openai/codex) on your ChatGPT or OpenAI login. **Ctrl+D** switches. Your choice is remembered.
 - **Keyboard first.** Type to search, arrows to move, Enter to launch. The mouse works too.
 - **Automatic updates.** New releases download in the background and install by themselves as soon as you are not using the launcher (minimized or behind another window). It restarts minimized, so nothing pops up. It checks when it opens and every 6 hours. Turn this off in **Settings** (⚙) to install only when you click **Restart now** or close the app.
 - **One copy, always.** Opening it again brings the running window back instead of starting a second copy.
@@ -36,7 +36,7 @@ The installer is not code signed, so Windows SmartScreen may warn once: **More i
 | Open Claude in a new tab | **Enter**, double-click, or **Open Claude** |
 | Open Claude in a new terminal window | **Ctrl+Enter** or **New window** |
 | Pin or unpin a project | **Ctrl+P**, or click the pin on the row |
-| Switch between Claude and DeepSeek | **Ctrl+D**, or click **Claude** / **DeepSeek** |
+| Switch between Claude, DeepSeek and Codex | **Ctrl+D**, or click **Claude** / **DeepSeek** / **Codex** |
 | Change the DeepSeek key | Right-click **DeepSeek**, or **Settings** (⚙) |
 | Automatic updates, check for updates, version | **Settings** (⚙) |
 | Clear the search | **Esc** |

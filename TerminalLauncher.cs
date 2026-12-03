@@ -3,7 +3,7 @@ using System.IO;
 
 namespace ClaudeLauncher;
 
-/// <summary>Starts Claude Code in a Windows Terminal tab, by default inside the terminal window already open.</summary>
+/// <summary>Starts Claude Code or Codex in a Windows Terminal tab, by default inside the terminal window already open.</summary>
 public static class TerminalLauncher
 {
     // "-w 0" is wt's "most recently used window": the tab lands in the terminal already open, or a new window if none is.
@@ -27,11 +27,11 @@ public static class TerminalLauncher
                  {
                      "-w", windowTarget,
                      "new-tab",
-                     "--title", mode == LaunchMode.DeepSeek ? $"{project.Name} · DeepSeek" : project.Name,
+                     "--title", TabTitle(project, mode),
                      "--suppressApplicationTitle",
                      "-d", project.FolderPath,
                      shell, "-NoExit",
-                 }.Concat(ClaudeCommand(mode)))
+                 }.Concat(AgentCommand(mode)))
         {
             startInfo.ArgumentList.Add(arg);
         }
@@ -42,16 +42,30 @@ public static class TerminalLauncher
         Log.Info($"wt.exe started (pid {process?.Id.ToString() ?? "none"})");
     }
 
+    private static string TabTitle(ProjectEntry project, LaunchMode mode) => mode switch
+    {
+        LaunchMode.Claude => project.Name,
+        LaunchMode.DeepSeek => $"{project.Name} · DeepSeek",
+        LaunchMode.Codex => $"{project.Name} · Codex",
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
+    };
+
     // The key travels as a file path, never as a value, so it stays out of the command line and the log.
     // Bypass applies to this one process only: Windows PowerShell's default policy would refuse to run the script.
-    private static string[] ClaudeCommand(LaunchMode mode) => mode switch
+    private static string[] AgentCommand(LaunchMode mode) => mode switch
     {
         LaunchMode.Claude => ["-Command", "claude"],
         LaunchMode.DeepSeek => File.Exists(DeepSeekScript)
             ? ["-ExecutionPolicy", "Bypass", "-File", DeepSeekScript, "-KeyFile", DeepSeekKey.FilePath]
             : throw new FileNotFoundException("The DeepSeek launch script is missing from the app folder.", DeepSeekScript),
+        LaunchMode.Codex => ["-Command", CodexCommand],
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
     };
+
+    // Codex is often missing on a fresh PC; say how to install it instead of PowerShell's "not recognized" error.
+    private const string CodexCommand =
+        "if (Get-Command codex -ErrorAction SilentlyContinue) { codex } " +
+        "else { Write-Host 'Codex CLI is not installed. Install it with: npm install -g @openai/codex  (then run codex once to log in)' -ForegroundColor Red }";
 
     // When the launcher itself was started from inside a Claude Code session, it inherits that session's markers
     // (CLAUDECODE, CLAUDE_CODE_CHILD_SESSION, ...). Passed on to the new tab, they make Claude treat it as a child
