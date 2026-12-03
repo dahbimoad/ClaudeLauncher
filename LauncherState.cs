@@ -9,7 +9,10 @@ public sealed class UsageRecord
     public DateTime LastUsed { get; set; }
 }
 
-/// <summary>Usage counts and pins, keyed by full folder path, persisted to %APPDATA%\ClaudeLauncher\state.json.</summary>
+/// <summary>
+/// Usage counts and pins (keyed by full folder path) and the chosen launch mode,
+/// persisted to %APPDATA%\ClaudeLauncher\state.json.
+/// </summary>
 public sealed class LauncherState
 {
     private static readonly string StateFile = Path.Combine(
@@ -20,6 +23,9 @@ public sealed class LauncherState
     public Dictionary<string, UsageRecord> Usage { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> Pinned { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> CustomFolders { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The backend the last launch used; new tabs open with it until the user switches.</summary>
+    public LaunchMode Mode { get; set; } = LaunchMode.Claude;
 
     public static LauncherState Load()
     {

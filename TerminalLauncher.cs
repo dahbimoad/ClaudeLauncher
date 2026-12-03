@@ -12,11 +12,14 @@ public static class TerminalLauncher
     // PowerShell 7 when installed, otherwise the Windows PowerShell that ships with every Windows 10/11.
     private static readonly string[] ShellCandidates = ["pwsh.exe", "powershell.exe"];
 
-    public static void OpenInCurrentWindow(ProjectEntry project) => Start(project, CurrentWindow);
+    // Ships next to ClaudeLauncher.exe; points Claude Code at DeepSeek for one session and restores everything after.
+    private static readonly string DeepSeekScript = Path.Combine(AppContext.BaseDirectory, "claude-deepseek.ps1");
 
-    public static void OpenInNewWindow(ProjectEntry project) => Start(project, "new");
+    public static void OpenInCurrentWindow(ProjectEntry project, LaunchMode mode) => Start(project, CurrentWindow, mode);
 
-    private static void Start(ProjectEntry project, string windowTarget)
+    public static void OpenInNewWindow(ProjectEntry project, LaunchMode mode) => Start(project, "new", mode);
+
+    private static void Start(ProjectEntry project, string windowTarget, LaunchMode mode)
     {
         var shell = ResolveShell();
         var startInfo = new ProcessStartInfo("wt.exe") { UseShellExecute = false };
@@ -24,20 +27,31 @@ public static class TerminalLauncher
                  {
                      "-w", windowTarget,
                      "new-tab",
-                     "--title", project.Name,
+                     "--title", mode == LaunchMode.DeepSeek ? $"{project.Name} · DeepSeek" : project.Name,
                      "--suppressApplicationTitle",
                      "-d", project.FolderPath,
-                     shell, "-NoExit", "-Command", "claude",
-                 })
+                     shell, "-NoExit",
+                 }.Concat(ClaudeCommand(mode)))
         {
             startInfo.ArgumentList.Add(arg);
         }
         RemoveInheritedClaudeSessionMarkers(startInfo);
 
-        Log.Info($"Launching '{project.Name}': wt.exe {string.Join(' ', startInfo.ArgumentList.Select(Quote))}");
+        Log.Info($"Launching '{project.Name}' ({mode}): wt.exe {string.Join(' ', startInfo.ArgumentList.Select(Quote))}");
         using var process = Process.Start(startInfo);
         Log.Info($"wt.exe started (pid {process?.Id.ToString() ?? "none"})");
     }
+
+    // The key travels as a file path, never as a value, so it stays out of the command line and the log.
+    // Bypass applies to this one process only: Windows PowerShell's default policy would refuse to run the script.
+    private static string[] ClaudeCommand(LaunchMode mode) => mode switch
+    {
+        LaunchMode.Claude => ["-Command", "claude"],
+        LaunchMode.DeepSeek => File.Exists(DeepSeekScript)
+            ? ["-ExecutionPolicy", "Bypass", "-File", DeepSeekScript, "-KeyFile", DeepSeekKey.FilePath]
+            : throw new FileNotFoundException("The DeepSeek launch script is missing from the app folder.", DeepSeekScript),
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
+    };
 
     // When the launcher itself was started from inside a Claude Code session, it inherits that session's markers
     // (CLAUDECODE, CLAUDE_CODE_CHILD_SESSION, ...). Passed on to the new tab, they make Claude treat it as a child

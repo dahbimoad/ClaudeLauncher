@@ -14,6 +14,7 @@ Type a few letters of the project name, press **Enter**, and Claude starts in th
 - **Pin favorites.** Pinned projects stay at the very top no matter what.
 - **Your terminal window.** Each launch adds a tab to the Windows Terminal window you used last (a new window only if none is open). **Ctrl+Enter** or **New window** opens a separate one when you want it.
 - **Any folder.** Every folder inside `Desktop\projects` is listed automatically, and **Add folder** adds any other folder on your PC.
+- **Claude or DeepSeek.** Pick **Run with: Claude** for your own Claude plan, or **DeepSeek** to run the same Claude Code on [DeepSeek](https://platform.deepseek.com)'s cheaper API, billed to your DeepSeek key. **Ctrl+D** switches. Your choice is remembered.
 - **Keyboard first.** Type to search, arrows to move, Enter to launch. The mouse works too.
 - **Automatic updates.** New releases download in the background and install when you restart or close the app.
 - **One copy, always.** Opening it again brings the running window back instead of starting a second copy.
@@ -35,12 +36,34 @@ The installer is not code signed, so Windows SmartScreen may warn once: **More i
 | Open Claude in a new tab | **Enter**, double-click, or **Open Claude** |
 | Open Claude in a new terminal window | **Ctrl+Enter** or **New window** |
 | Pin or unpin a project | **Ctrl+P**, or click the pin on the row |
+| Switch between Claude and DeepSeek | **Ctrl+D**, or click **Claude** / **DeepSeek** |
+| Change the DeepSeek key | Right-click **DeepSeek** |
 | Clear the search | **Esc** |
 | Show in Explorer, remove an added folder | Right-click a project |
 
 When Claude exits, the tab stays open as a PowerShell prompt in that project folder.
 
-Your pins, added folders and usage counts are stored in `%APPDATA%\ClaudeLauncher\state.json`.
+Your pins, added folders, usage counts and Claude/DeepSeek choice are stored in `%APPDATA%\ClaudeLauncher\state.json`.
+
+## DeepSeek mode
+
+DeepSeek mode starts the normal Claude Code with its requests sent to DeepSeek's [Anthropic-compatible API](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code). It uses your DeepSeek balance only, never your Claude plan, and Claude Code shows **API Usage Billing** in its header.
+
+1. Create an API key at [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys) and add some balance.
+2. Click **DeepSeek** in the launcher and paste the key. The launcher checks it with DeepSeek, then saves it on this PC only, in `%APPDATA%\ClaudeLauncher\deepseek-key.txt`.
+3. Open a project. The tab title ends in **· DeepSeek**.
+
+Inside Claude Code, `/model` lists:
+
+| Menu entry | Model | Use it for |
+| --- | --- | --- |
+| Default / DeepSeek V4.1 Flash | `deepseek-flash` | Everyday work, the cheapest |
+| DeepSeek V4 Pro | `deepseek-v4-pro` | Hard tasks Flash gets stuck on |
+| DeepSeek V4.1 Flash (short memory) | `deepseek-flash` | Background steps |
+
+Claude Code always shows a Fable row; in DeepSeek mode it also points to DeepSeek V4 Pro, because DeepSeek cannot run Claude models. When you pick a model with **Enter** (saved as default), Claude Code writes it to `~/.claude/settings.json`; DeepSeek mode puts your previous setting back when Claude exits, so Claude mode keeps working. When Claude exits, typing `claude` again in the same tab is the normal Claude.
+
+DeepSeek charges half price off-peak (outside 01:00-04:00 and 06:00-10:00 UTC on weekdays).
 
 ## Build from source
 
@@ -52,6 +75,11 @@ cd ClaudeLauncher
 dotnet run                 # run it
 .\build-installer.ps1      # build Releases\ClaudeLauncher-win-Setup.exe
 ```
+
+`Assets\claude-deepseek.ps1` ships next to the exe. Two things keep it working on every PC:
+
+- Keep it saved as **UTF-8 with BOM**. Windows PowerShell 5.1 (used when `pwsh` is missing) reads a BOM-less file as ANSI and garbles the `·` in the model names.
+- Don't add `[Parameter()]` or `[CmdletBinding()]` to its `param()` block. That makes it an advanced script, and PowerShell then takes Claude flags like `-p` as its own instead of passing them to `claude`.
 
 ## License
 

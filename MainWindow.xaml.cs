@@ -19,9 +19,13 @@ public partial class MainWindow : Window
     private readonly AppUpdater _updater = new();
     private List<ProjectEntry> _allProjects = [];
 
+    // Set while the code itself checks a mode button, so OnModeChecked does not treat it as a user choice.
+    private bool _showingSavedMode;
+
     public MainWindow()
     {
         InitializeComponent();
+        ShowMode(_state.Mode);
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -92,6 +96,7 @@ public partial class MainWindow : Window
             case Key.Enter when ctrl: Launch(SelectedProject, TerminalLauncher.OpenInNewWindow); break;
             case Key.Enter: Launch(SelectedProject, TerminalLauncher.OpenInCurrentWindow); break;
             case Key.P when ctrl: TogglePin(SelectedProject); break;
+            case Key.D when ctrl: SwitchMode(); break;
             case Key.Escape: SearchBox.Clear(); break;
             default: return;
         }
@@ -164,13 +169,47 @@ public partial class MainWindow : Window
         Reload(project.FolderPath);
     }
 
-    private void Launch(ProjectEntry? project, Action<ProjectEntry> openTerminal)
+    private void OnModeChecked(object sender, RoutedEventArgs e)
+    {
+        if (_showingSavedMode) return;
+
+        var chosen = sender == DeepSeekModeButton ? LaunchMode.DeepSeek : LaunchMode.Claude;
+        if (chosen == LaunchMode.DeepSeek && !DeepSeekKey.IsSaved && !AskForDeepSeekKey())
+        {
+            ShowMode(_state.Mode);
+            return;
+        }
+        _state.Mode = chosen;
+        _state.Save();
+        ShowMode(chosen);
+    }
+
+    private void SwitchMode() =>
+        (_state.Mode == LaunchMode.Claude ? DeepSeekModeButton : ClaudeModeButton).IsChecked = true;
+
+    private void OnChangeDeepSeekKeyClick(object sender, RoutedEventArgs e) => AskForDeepSeekKey();
+
+    private bool AskForDeepSeekKey() => new DeepSeekKeyWindow { Owner = this }.ShowDialog() == true;
+
+    private void ShowMode(LaunchMode mode)
+    {
+        _showingSavedMode = true;
+        (mode == LaunchMode.DeepSeek ? DeepSeekModeButton : ClaudeModeButton).IsChecked = true;
+        _showingSavedMode = false;
+
+        OpenButton.Content = mode == LaunchMode.DeepSeek ? "Open on DeepSeek" : "Open Claude";
+        ModeHint.Text = mode == LaunchMode.DeepSeek ? "Billed to your DeepSeek key" : "Uses your Claude plan";
+    }
+
+    private void Launch(ProjectEntry? project, Action<ProjectEntry, LaunchMode> openTerminal)
     {
         if (project is null) return;
+        // The key file can disappear between sessions (another PC, cleaned AppData): ask again rather than open a dead tab.
+        if (_state.Mode == LaunchMode.DeepSeek && !DeepSeekKey.IsSaved && !AskForDeepSeekKey()) return;
 
         try
         {
-            openTerminal(project);
+            openTerminal(project, _state.Mode);
         }
         catch (Exception ex) when (ex is Win32Exception or FileNotFoundException)
         {

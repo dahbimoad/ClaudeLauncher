@@ -117,6 +117,31 @@
             </Setter>
         </Style>
 
+        <Style x:Key="ModeSegment" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Segment" Background="Transparent" CornerRadius="3" Padding="12,4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Segment" Property="Background" Value="{StaticResource RowHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Segment" Property="Background" Value="{StaticResource RowSelected}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <ContextMenu x:Key="RowMenu" x:Shared="False">
             <MenuItem Header="Open Claude" Click="OnMenuOpenClick"/>
             <MenuItem Header="Open Claude in new window" Click="OnMenuNewWindowClick"/>
@@ -130,6 +155,7 @@
 
     <Grid Margin="16">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
@@ -152,7 +178,31 @@
             </DockPanel>
         </Border>
 
-        <ListBox x:Name="ProjectList" Grid.Row="1" Margin="-6,10,-6,12" Background="Transparent" BorderThickness="0"
+        <DockPanel Grid.Row="1" Margin="0,10,0,0">
+            <TextBlock DockPanel.Dock="Left" Text="Run with" Foreground="{StaticResource Muted}"
+                       VerticalAlignment="Center" Margin="2,0,10,0"/>
+            <Border DockPanel.Dock="Left" Background="{StaticResource Field}" BorderBrush="{StaticResource Border}"
+                    BorderThickness="1" CornerRadius="4" Padding="2" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="ClaudeModeButton" GroupName="Mode" Style="{StaticResource ModeSegment}"
+                                 Content="Claude" Checked="OnModeChecked"
+                                 ToolTip="Your Claude plan or Anthropic login (Ctrl+D to switch)"/>
+                    <RadioButton x:Name="DeepSeekModeButton" GroupName="Mode" Style="{StaticResource ModeSegment}"
+                                 Content="DeepSeek" Checked="OnModeChecked"
+                                 ToolTip="Claude Code billed to your DeepSeek API key (Ctrl+D to switch). Right-click to change the key.">
+                        <RadioButton.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Change DeepSeek key…" Click="OnChangeDeepSeekKeyClick"/>
+                            </ContextMenu>
+                        </RadioButton.ContextMenu>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="ModeHint" Foreground="{StaticResource Muted}" FontSize="12"
+                       VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+
+        <ListBox x:Name="ProjectList" Grid.Row="2" Margin="-6,10,-6,12" Background="Transparent" BorderThickness="0"
                  ItemContainerStyle="{StaticResource ProjectRow}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  MouseDoubleClick="OnListDoubleClick">
@@ -198,7 +248,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <Border x:Name="UpdateBanner" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,12"
+        <Border x:Name="UpdateBanner" Grid.Row="3" Visibility="Collapsed" Margin="0,0,0,12"
                 Background="{StaticResource Field}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                 CornerRadius="4" Padding="12,6,6,6">
             <DockPanel>
@@ -211,7 +261,7 @@
             </DockPanel>
         </Border>
 
-        <DockPanel Grid.Row="3">
+        <DockPanel Grid.Row="4">
             <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButton}" Click="OnAddFolderClick"
                     ToolTip="Add any folder on this PC to the list">
                 <StackPanel Orientation="Horizontal">
@@ -223,7 +273,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource SecondaryButton}" Content="New window" Margin="0,0,8,0"
                         ToolTip="Open in a new terminal window (Ctrl+Enter)" Click="OnNewWindowClick"/>
-                <Button Style="{StaticResource PrimaryButton}" Content="Open Claude"
+                <Button x:Name="OpenButton" Style="{StaticResource PrimaryButton}" Content="Open Claude"
                         ToolTip="Open as a new tab (Enter)" Click="OnOpenClick"/>
             </StackPanel>
         </DockPanel>
