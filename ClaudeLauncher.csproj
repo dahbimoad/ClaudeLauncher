@@ -11,7 +11,7 @@
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <StartupObject>ClaudeLauncher.Program</StartupObject>
     <Product>Claude Launcher</Product>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +22,10 @@
     <Resource Include="Assets\icon.ico" />
     <None Include="Assets\claude-deepseek.ps1" Link="claude-deepseek.ps1" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Assets\claude-deepseek.settings.json" Link="claude-deepseek.settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\claude-api-session.ps1" Link="claude-api-session.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\claude-qwen.ps1" Link="claude-qwen.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\claude-qwen.settings.json" Link="claude-qwen.settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\qwen-statusline.ps1" Link="qwen-statusline.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

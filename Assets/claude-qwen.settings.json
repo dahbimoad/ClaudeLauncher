@@ -1,0 +1,26 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.openuncensored.com",
+
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "qwen4-35b-a3b-uncensored",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL_NAME": "Qwen4 35B Uncensored",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION": "Answers right away · $0.12 in / $0.60 out per 1M tokens",
+
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen4-35b-a3b-uncensored-thinking",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL_NAME": "Qwen4 35B Uncensored · Thinking",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION": "Thinks first, for harder tasks · same price, more tokens",
+
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen4-35b-a3b-uncensored",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME": "Qwen4 35B Uncensored (background)",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION": "Same model · quick background steps",
+
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "qwen4-35b-a3b-uncensored-thinking",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL_NAME": "Qwen4 35B Uncensored · Thinking (same)",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL_DESCRIPTION": "Not real Fable. For Claude models use Claude mode",
+
+    "CLAUDE_CODE_SUBAGENT_MODEL": "qwen4-35b-a3b-uncensored",
+    "CLAUDE_CODE_EFFORT_LEVEL": "medium",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "32000",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"
+  }
+}

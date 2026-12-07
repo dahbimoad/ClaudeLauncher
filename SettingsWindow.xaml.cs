@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace ClaudeLauncher;
 
-/// <summary>App settings: automatic updates (with a manual check) and the DeepSeek key.</summary>
+/// <summary>App settings: automatic updates (with a manual check) and the API keys of the DeepSeek and Qwen modes.</summary>
 public partial class SettingsWindow : Window
 {
     private readonly LauncherState _state;
@@ -59,13 +59,23 @@ public partial class SettingsWindow : Window
             : $"{name} is downloaded. Click Restart now on the main window, or it installs when you close the app.";
     }
 
-    private void OnChangeKeyClick(object sender, RoutedEventArgs e)
+    private void OnChangeDeepSeekKeyClick(object sender, RoutedEventArgs e) => ChangeKey(ApiKey.DeepSeek);
+
+    private void OnChangeQwenKeyClick(object sender, RoutedEventArgs e) => ChangeKey(ApiKey.OpenUncensored);
+
+    private void ChangeKey(ApiKey key)
     {
-        new DeepSeekKeyWindow { Owner = this }.ShowDialog();
+        new ApiKeyWindow(key) { Owner = this }.ShowDialog();
         ShowKeyStatus();
     }
 
-    private void ShowKeyStatus() => KeyStatusText.Text = DeepSeekKey.IsSaved
-        ? "Saved on this PC. DeepSeek mode bills this key."
-        : "Not set. You will be asked for it the first time you pick DeepSeek.";
+    private void ShowKeyStatus()
+    {
+        DeepSeekKeyStatusText.Text = KeyStatus(ApiKey.DeepSeek);
+        QwenKeyStatusText.Text = KeyStatus(ApiKey.OpenUncensored);
+    }
+
+    private static string KeyStatus(ApiKey key) => key.IsSaved
+        ? $"Saved on this PC. {key.ModeLabel} mode bills this key."
+        : $"Not set. You will be asked for it the first time you pick {key.ModeLabel}.";
 }

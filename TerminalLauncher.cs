@@ -15,6 +15,9 @@ public static class TerminalLauncher
     // Ships next to ClaudeLauncher.exe; points Claude Code at DeepSeek for one session and restores everything after.
     private static readonly string DeepSeekScript = Path.Combine(AppContext.BaseDirectory, "claude-deepseek.ps1");
 
+    // Same idea for Qwen4 Uncensored on OpenUncensored, plus a status line with the prepaid balance.
+    private static readonly string QwenScript = Path.Combine(AppContext.BaseDirectory, "claude-qwen.ps1");
+
     public static void OpenInCurrentWindow(ProjectEntry project, LaunchMode mode) => Start(project, CurrentWindow, mode);
 
     public static void OpenInNewWindow(ProjectEntry project, LaunchMode mode) => Start(project, "new", mode);
@@ -46,6 +49,7 @@ public static class TerminalLauncher
     {
         LaunchMode.Claude => project.Name,
         LaunchMode.DeepSeek => $"{project.Name} · DeepSeek",
+        LaunchMode.Qwen => $"{project.Name} · Qwen",
         LaunchMode.Codex => $"{project.Name} · Codex",
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
     };
@@ -55,12 +59,15 @@ public static class TerminalLauncher
     private static string[] AgentCommand(LaunchMode mode) => mode switch
     {
         LaunchMode.Claude => ["-Command", "claude"],
-        LaunchMode.DeepSeek => File.Exists(DeepSeekScript)
-            ? ["-ExecutionPolicy", "Bypass", "-File", DeepSeekScript, "-KeyFile", DeepSeekKey.FilePath]
-            : throw new FileNotFoundException("The DeepSeek launch script is missing from the app folder.", DeepSeekScript),
+        LaunchMode.DeepSeek => KeyedScriptCommand(DeepSeekScript, ApiKey.DeepSeek),
+        LaunchMode.Qwen => KeyedScriptCommand(QwenScript, ApiKey.OpenUncensored),
         LaunchMode.Codex => ["-Command", CodexCommand],
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
     };
+
+    private static string[] KeyedScriptCommand(string script, ApiKey key) => File.Exists(script)
+        ? ["-ExecutionPolicy", "Bypass", "-File", script, "-KeyFile", key.FilePath]
+        : throw new FileNotFoundException($"The {key.ModeLabel} launch script is missing from the app folder.", script);
 
     // Codex is often missing on a fresh PC; say how to install it instead of PowerShell's "not recognized" error.
     private const string CodexCommand =

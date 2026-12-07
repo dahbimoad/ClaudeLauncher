@@ -205,7 +205,7 @@ public partial class MainWindow : Window
         if (_showingSavedMode) return;
 
         var chosen = (LaunchMode)((FrameworkElement)sender).Tag;
-        if (chosen == LaunchMode.DeepSeek && !DeepSeekKey.IsSaved && !AskForDeepSeekKey())
+        if (!HasKeyOrAsks(chosen))
         {
             ShowMode(_state.Mode);
             return;
@@ -219,7 +219,8 @@ public partial class MainWindow : Window
     private void SwitchMode() => ModeButton(_state.Mode switch
     {
         LaunchMode.Claude => LaunchMode.DeepSeek,
-        LaunchMode.DeepSeek => LaunchMode.Codex,
+        LaunchMode.DeepSeek => LaunchMode.Qwen,
+        LaunchMode.Qwen => LaunchMode.Codex,
         LaunchMode.Codex => LaunchMode.Claude,
         _ => throw new ArgumentOutOfRangeException(nameof(_state.Mode), _state.Mode, null),
     }).IsChecked = true;
@@ -228,13 +229,27 @@ public partial class MainWindow : Window
     {
         LaunchMode.Claude => ClaudeModeButton,
         LaunchMode.DeepSeek => DeepSeekModeButton,
+        LaunchMode.Qwen => QwenModeButton,
         LaunchMode.Codex => CodexModeButton,
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
     };
 
-    private void OnChangeDeepSeekKeyClick(object sender, RoutedEventArgs e) => AskForDeepSeekKey();
+    // Modes that bill an API key of their own; Claude and Codex use the CLI's own login.
+    private static ApiKey? KeyFor(LaunchMode mode) => mode switch
+    {
+        LaunchMode.DeepSeek => ApiKey.DeepSeek,
+        LaunchMode.Qwen => ApiKey.OpenUncensored,
+        _ => null,
+    };
 
-    private bool AskForDeepSeekKey() => new DeepSeekKeyWindow { Owner = this }.ShowDialog() == true;
+    private bool HasKeyOrAsks(LaunchMode mode) =>
+        KeyFor(mode) is not { } key || key.IsSaved || AskForKey(key);
+
+    private void OnChangeDeepSeekKeyClick(object sender, RoutedEventArgs e) => AskForKey(ApiKey.DeepSeek);
+
+    private void OnChangeQwenKeyClick(object sender, RoutedEventArgs e) => AskForKey(ApiKey.OpenUncensored);
+
+    private bool AskForKey(ApiKey key) => new ApiKeyWindow(key) { Owner = this }.ShowDialog() == true;
 
     private void ShowMode(LaunchMode mode)
     {
@@ -246,6 +261,7 @@ public partial class MainWindow : Window
         {
             LaunchMode.Claude => ("Open Claude", "Uses your Claude plan"),
             LaunchMode.DeepSeek => ("Open on DeepSeek", "Billed to your DeepSeek key"),
+            LaunchMode.Qwen => ("Open on Qwen", "Qwen4 Uncensored · billed to your OpenUncensored key"),
             LaunchMode.Codex => ("Open Codex", "Uses your ChatGPT / OpenAI login"),
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
         };
@@ -255,7 +271,7 @@ public partial class MainWindow : Window
     {
         if (project is null) return;
         // The key file can disappear between sessions (another PC, cleaned AppData): ask again rather than open a dead tab.
-        if (_state.Mode == LaunchMode.DeepSeek && !DeepSeekKey.IsSaved && !AskForDeepSeekKey()) return;
+        if (!HasKeyOrAsks(_state.Mode)) return;
 
         try
         {

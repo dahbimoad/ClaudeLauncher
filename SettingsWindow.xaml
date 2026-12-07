@@ -80,10 +80,23 @@
         <Border Style="{StaticResource Card}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Change key…"
-                        Padding="12,5" VerticalAlignment="Center" Click="OnChangeKeyClick"/>
+                        Padding="12,5" VerticalAlignment="Center" Click="OnChangeDeepSeekKeyClick"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="API key" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="KeyStatusText" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                    <TextBlock x:Name="DeepSeekKeyStatusText" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                               Margin="0,3,12,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <TextBlock Text="QWEN · OPENUNCENSORED" Style="{StaticResource SectionTitle}" Margin="0,18,0,8"/>
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Change key…"
+                        Padding="12,5" VerticalAlignment="Center" Click="OnChangeQwenKeyClick"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="API key" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="QwenKeyStatusText" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
                                Margin="0,3,12,0"/>
                 </StackPanel>
             </DockPanel>

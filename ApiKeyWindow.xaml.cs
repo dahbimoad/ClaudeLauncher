@@ -3,12 +3,21 @@ using System.Windows.Media;
 
 namespace ClaudeLauncher;
 
-/// <summary>Asks for the DeepSeek API key, checks it with DeepSeek, and saves it. DialogResult is true once saved.</summary>
-public partial class DeepSeekKeyWindow : Window
+/// <summary>Asks for a mode's API key, checks it with the provider, and saves it. DialogResult is true once saved.</summary>
+public partial class ApiKeyWindow : Window
 {
-    public DeepSeekKeyWindow()
+    private readonly ApiKey _key;
+
+    public ApiKeyWindow(ApiKey key)
     {
+        _key = key;
         InitializeComponent();
+
+        Title = $"{key.Provider} API key";
+        HeadingText.Text = $"Paste your {key.Provider} API key";
+        ExplanationText.Text =
+            $"{key.ModeLabel} mode bills your {key.Provider} account, not your Claude plan. Get a key at " +
+            $"{key.WhereToGetIt}. It is checked with {key.Provider}, then saved only on this PC.";
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e) => KeyBox.Focus();
@@ -24,9 +33,9 @@ public partial class DeepSeekKeyWindow : Window
     private async void OnSaveClick(object sender, RoutedEventArgs e)
     {
         SaveButton.IsEnabled = false;
-        ShowStatus("Checking with DeepSeek…", (Brush)FindResource("Muted"));
+        ShowStatus($"Checking with {_key.Provider}…", (Brush)FindResource("Muted"));
 
-        var problem = await DeepSeekKey.CheckAsync(KeyBox.Password);
+        var problem = await _key.CheckAsync(KeyBox.Password);
         // Cancel or Esc during the check already closed the dialog; the user no longer wants this key saved.
         if (!IsVisible) return;
         if (problem is not null)
@@ -36,8 +45,8 @@ public partial class DeepSeekKeyWindow : Window
             return;
         }
 
-        DeepSeekKey.Save(KeyBox.Password);
-        Log.Info($"DeepSeek key checked and saved to {DeepSeekKey.FilePath}");
+        _key.Save(KeyBox.Password);
+        Log.Info($"{_key.Provider} key checked and saved to {_key.FilePath}");
         DialogResult = true;
     }
 

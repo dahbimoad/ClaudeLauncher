@@ -12,6 +12,9 @@ public enum LaunchMode
     /// <summary>Claude Code pointed at DeepSeek's API and billed to the user's DeepSeek key.</summary>
     DeepSeek,
 
+    /// <summary>Claude Code on Qwen4 35B Uncensored, billed to the user's prepaid OpenUncensored key.</summary>
+    Qwen,
+
     /// <summary>OpenAI's Codex CLI (<c>codex</c>) with the user's own ChatGPT or OpenAI login.</summary>
     Codex,
 }

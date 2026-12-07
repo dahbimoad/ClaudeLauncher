@@ -152,6 +152,15 @@
                             </ContextMenu>
                         </RadioButton.ContextMenu>
                     </RadioButton>
+                    <RadioButton x:Name="QwenModeButton" GroupName="Mode" Style="{StaticResource ModeSegment}"
+                                 Content="Qwen" Tag="{x:Static local:LaunchMode.Qwen}" Checked="OnModeChecked"
+                                 ToolTip="Claude Code on Qwen4 35B Uncensored, billed to your prepaid OpenUncensored key; the status line shows the balance (Ctrl+D to switch). Right-click to change the key.">
+                        <RadioButton.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Change OpenUncensored key…" Click="OnChangeQwenKeyClick"/>
+                            </ContextMenu>
+                        </RadioButton.ContextMenu>
+                    </RadioButton>
                     <RadioButton x:Name="CodexModeButton" GroupName="Mode" Style="{StaticResource ModeSegment}"
                                  Content="Codex" Tag="{x:Static local:LaunchMode.Codex}" Checked="OnModeChecked"
                                  ToolTip="OpenAI Codex CLI on your ChatGPT or OpenAI login (Ctrl+D to switch)"/>
@@ -231,7 +240,7 @@
             </Button>
             <Button x:Name="SettingsButton" DockPanel.Dock="Left" Style="{StaticResource SecondaryButton}"
                     Click="OnSettingsClick" Padding="10,7" Margin="8,0,0,0"
-                    ToolTip="Settings: updates, DeepSeek key" AutomationProperties.Name="Settings">
+                    ToolTip="Settings: updates, API keys" AutomationProperties.Name="Settings">
                 <TextBlock Text="&#xE713;" FontFamily="{StaticResource Icons}" FontSize="14" VerticalAlignment="Center"/>
             </Button>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
