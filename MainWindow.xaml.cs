@@ -261,7 +261,7 @@ public partial class MainWindow : Window
         {
             LaunchMode.Claude => ("Open Claude", "Uses your Claude plan"),
             LaunchMode.DeepSeek => ("Open on DeepSeek", "Billed to your DeepSeek key"),
-            LaunchMode.Qwen => ("Open on Qwen", "Qwen4 Uncensored · billed to your OpenUncensored key"),
+            LaunchMode.Qwen => ("Open on Qwen", "Billed to OpenUncensored"),
             LaunchMode.Codex => ("Open Codex", "Uses your ChatGPT / OpenAI login"),
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
         };
