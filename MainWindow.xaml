@@ -8,7 +8,6 @@
         Activated="OnActivated" Deactivated="OnDeactivated" StateChanged="OnStateChanged"
         SourceInitialized="OnSourceInitialized" Loaded="OnLoaded" Closed="OnClosed">
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
 
         <Style TargetType="ScrollBar">
             <Setter Property="Width" Value="8"/>
@@ -39,9 +38,8 @@
             </Setter>
         </Style>
 
-        <Style x:Key="PinButton" TargetType="Button">
+        <Style x:Key="RowButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="ToolTip" Value="Pin to top (Ctrl+P)"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -98,14 +96,14 @@
             </Setter>
         </Style>
 
-        <ContextMenu x:Key="RowMenu" x:Shared="False">
+        <ContextMenu x:Key="RowMenu" x:Shared="False"
+                     DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
             <MenuItem Header="Open" Click="OnMenuOpenClick"/>
             <MenuItem Header="Open in new window" Click="OnMenuNewWindowClick"/>
             <MenuItem Header="Pin / unpin" Click="OnMenuPinClick"/>
             <MenuItem Header="Show in Explorer" Click="OnMenuExplorerClick"/>
-            <Separator Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}"/>
-            <MenuItem Header="Remove from list" Click="OnMenuRemoveClick"
-                      Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}"/>
+            <Separator/>
+            <MenuItem Header="Remove from list" Click="OnRemoveClick"/>
         </ContextMenu>
     </Window.Resources>
 
@@ -181,9 +179,11 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Button Style="{StaticResource PinButton}" Click="OnPinClick" Margin="0,0,6,0">
+                        <Button Style="{StaticResource RowButton}" Click="OnPinClick" Margin="0,0,6,0"
+                                ToolTip="Pin to top (Ctrl+P)">
                             <TextBlock x:Name="PinGlyph" Text="&#xE718;" FontFamily="{StaticResource Icons}"
                                        FontSize="13" Foreground="{StaticResource Muted}" Opacity="0"/>
                         </Button>
@@ -198,6 +198,12 @@
 
                         <TextBlock Grid.Column="2" Text="{Binding Meta}" FontSize="12" Foreground="{StaticResource Muted}"
                                    VerticalAlignment="Center" Margin="12,0,0,0"/>
+                        <Button Grid.Column="3" Style="{StaticResource RowButton}" Click="OnRemoveClick"
+                                Margin="6,0,0,0" ToolTip="Remove from list and keep files on disk"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Remove {0} from list'}">
+                            <TextBlock Text="&#xE711;" FontFamily="{StaticResource Icons}" FontSize="12"
+                                       Foreground="{StaticResource Muted}"/>
+                        </Button>
                     </Grid>
                     <DataTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">

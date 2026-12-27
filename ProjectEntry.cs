@@ -3,7 +3,7 @@ using System.IO;
 namespace ClaudeLauncher;
 
 public sealed record ProjectEntry(
-    string Name, string FolderPath, bool IsPinned, bool IsCustom, int UseCount, DateTime? LastUsed)
+    string Name, string FolderPath, bool IsPinned, int UseCount, DateTime? LastUsed)
 {
     private static readonly string UserProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
@@ -26,6 +26,7 @@ public sealed record ProjectEntry(
             .Select(path => new DirectoryInfo(path));
 
         return rootFolders.Concat(customFolders)
+            .Where(dir => !state.RemovedFolders.Contains(dir.FullName))
             .DistinctBy(dir => dir.FullName, StringComparer.OrdinalIgnoreCase)
             .Select(dir => FromFolder(dir, state))
             .OrderByDescending(p => p.IsPinned)
@@ -39,7 +40,7 @@ public sealed record ProjectEntry(
     {
         state.Usage.TryGetValue(dir.FullName, out var usage);
         return new ProjectEntry(dir.Name, dir.FullName,
-            state.Pinned.Contains(dir.FullName), state.CustomFolders.Contains(dir.FullName),
+            state.Pinned.Contains(dir.FullName),
             usage?.Count ?? 0, usage?.LastUsed);
     }
 

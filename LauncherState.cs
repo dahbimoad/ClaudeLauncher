@@ -23,6 +23,7 @@ public sealed class LauncherState
     public Dictionary<string, UsageRecord> Usage { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> Pinned { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> CustomFolders { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> RemovedFolders { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The backend the last launch used; new tabs open with it until the user switches.</summary>
     public LaunchMode Mode { get; set; } = LaunchMode.Claude;
@@ -43,6 +44,7 @@ public sealed class LauncherState
         loaded.Usage = new Dictionary<string, UsageRecord>(loaded.Usage, StringComparer.OrdinalIgnoreCase);
         loaded.Pinned = new HashSet<string>(loaded.Pinned, StringComparer.OrdinalIgnoreCase);
         loaded.CustomFolders = new HashSet<string>(loaded.CustomFolders, StringComparer.OrdinalIgnoreCase);
+        loaded.RemovedFolders = new HashSet<string>(loaded.RemovedFolders, StringComparer.OrdinalIgnoreCase);
         return loaded;
     }
 
@@ -63,8 +65,16 @@ public sealed class LauncherState
         record.LastUsed = DateTime.Now;
     }
 
-    public void RemoveCustomFolder(string folder)
+    public void AddFolder(string folder)
     {
+        RemovedFolders.Remove(folder);
+        CustomFolders.Add(folder);
+    }
+
+    public void RemoveFolder(string folder)
+    {
+        // The next scan would otherwise bring back folders under Desktop\projects.
+        RemovedFolders.Add(folder);
         CustomFolders.Remove(folder);
         Pinned.Remove(folder);
     }

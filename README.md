@@ -40,7 +40,9 @@ The installer is not code signed, so Windows SmartScreen may warn once: **More i
 | Change the DeepSeek or OpenUncensored key | Right-click **DeepSeek** or **Qwen**, or **Settings** (⚙) |
 | Automatic updates, check for updates, version | **Settings** (⚙) |
 | Clear the search | **Esc** |
-| Show in Explorer, remove an added folder | Right-click a project |
+| Show in Explorer or remove from list | Right-click a project |
+
+Click **×** to remove any folder from the list, including folders under `Desktop\projects`. Files stay on disk. Use **Add folder** to restore it.
 
 When Claude exits, the tab stays open as a PowerShell prompt in that project folder.
 

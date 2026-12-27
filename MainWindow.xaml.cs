@@ -171,10 +171,15 @@ public partial class MainWindow : Window
         Process.Start(explorer);
     }
 
-    private void OnMenuRemoveClick(object sender, RoutedEventArgs e)
+    private void OnRemoveClick(object sender, RoutedEventArgs e)
     {
         if (RowProject(sender) is not { } project) return;
-        _state.RemoveCustomFolder(project.FolderPath);
+        if (MessageBox.Show(this,
+                $"Remove this folder from the list?\n\n{project.FolderPath}\n\nYour files will stay on disk. You can restore the entry with Add folder.",
+                "Remove folder", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
+            != MessageBoxResult.Yes) return;
+
+        _state.RemoveFolder(project.FolderPath);
         _state.Save();
         Reload(null);
     }
@@ -185,7 +190,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
 
         foreach (var folder in dialog.FolderNames)
-            _state.CustomFolders.Add(folder);
+            _state.AddFolder(folder);
         _state.Save();
 
         SearchBox.Clear();
